@@ -1,18 +1,19 @@
 class TypewriterPreloader {
     constructor() {
         this.phrases = [
-            'Загрузка идей…',
             'Сбор вдохновения…',
             'Завершающие штрихи…'
         ];
         this.currentPhraseIndex = 0;
         this.currentCharIndex = 0;
         this.isDeleting = false;
+        this.deleteEffect = 'glitch';
         this.typingSpeed = 80;
-        this.deletingSpeed = 50;
-        this.pauseBetweenPhrases = 800;
+        this.deletingSpeed = 30;
+        this.glitchChars = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+        this.pauseBetweenPhrases = 1000;
         this.pauseAfterComplete = 400;
-        this.pauseBeforeComplete = 1200;
+        this.pauseBeforeComplete = 1500;
         
         this.textElement = document.getElementById('typedText');
         this.progressBar = document.getElementById('progressBar');
@@ -55,9 +56,22 @@ class TypewriterPreloader {
             }, this.pauseBetweenPhrases);
         }
         else if (this.isDeleting && this.currentCharIndex > 0) {
-            this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
-            this.currentCharIndex--;
-            setTimeout(() => this.type(), this.deletingSpeed);
+            if (Math.random() < 0.3) {
+                const randomChar = this.glitchChars[Math.floor(Math.random() * this.glitchChars.length)];
+                const text = currentPhrase.substring(0, this.currentCharIndex - 1) + randomChar;
+                this.textElement.textContent = text;
+                this.textElement.style.opacity = '0.7';
+                setTimeout(() => {
+                    this.textElement.style.opacity = '1';
+                    this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
+                    this.currentCharIndex--;
+                    setTimeout(() => this.type(), this.deletingSpeed);
+                }, 30);
+            } else {
+                this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
+                this.currentCharIndex--;
+                setTimeout(() => this.type(), this.deletingSpeed);
+            }
         }
         else if (this.isDeleting && this.currentCharIndex === 0) {
             this.isDeleting = false;
@@ -67,7 +81,7 @@ class TypewriterPreloader {
     }
 
     updateProgress() {
-        const totalDuration = 9500;
+        const totalDuration = 7500;
         const interval = 50;
         const increment = (100 / totalDuration) * interval;
         

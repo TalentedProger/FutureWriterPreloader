@@ -45,6 +45,32 @@ body {
     width: 90%;
 }
 
+.spinner-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 50px;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--progress-bg);
+    border-top: 4px solid var(--accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
 .text-container {
     font-size: clamp(1.5rem, 4vw, 2.5rem);
     color: var(--text-color);
@@ -62,7 +88,7 @@ body {
     display: inline-block;
     white-space: nowrap;
     overflow: hidden;
-    border-right: 0;
+    transition: opacity 0.1s ease;
 }
 
 .cursor {
@@ -73,7 +99,8 @@ body {
     margin-left: 4px;
     animation: blink 1s infinite;
     vertical-align: middle;
-    box-shadow: 0 0 10px var(--accent-color);
+    box-shadow: 0 0 15px var(--accent-color), 0 0 30px rgba(0, 212, 255, 0.5);
+    border-radius: 2px;
 }
 
 @keyframes blink {
@@ -221,6 +248,15 @@ body {
     .progress-container {
         height: 3px;
     }
+    
+    .spinner {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .spinner-container {
+        margin-bottom: 40px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -231,5 +267,15 @@ body {
     
     .percentage {
         font-size: 0.9rem;
+    }
+    
+    .spinner {
+        width: 45px;
+        height: 45px;
+        border-width: 3px;
+    }
+    
+    .spinner-container {
+        margin-bottom: 35px;
     }
 }
