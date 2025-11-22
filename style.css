@@ -78,11 +78,19 @@ body {
 .spinner {
     width: 60px;
     height: 60px;
-    border: 4px solid var(--progress-bg);
-    border-top: 4px solid rgba(128, 128, 128, 0.3);
+    position: relative;
+}
+
+.spinner-circle {
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #00d4ff;
     animation: spin 1s linear infinite;
     transition: border-top-color 0.3s ease;
+    box-sizing: border-box;
+    display: block;
 }
 
 @keyframes spin {
@@ -111,7 +119,7 @@ body {
     display: inline-block;
     white-space: nowrap;
     overflow: hidden;
-    transition: opacity 0.1s ease;
+    transition: opacity 0.15s ease-out;
 }
 
 .cursor {

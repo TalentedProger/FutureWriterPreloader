@@ -18,7 +18,7 @@ class TypewriterPreloader {
         this.percentage = document.getElementById('percentage');
         this.preloader = document.getElementById('preloader');
         this.content = document.getElementById('content');
-        this.spinner = document.querySelector('.spinner');
+        this.spinner = document.querySelector('.spinner-circle');
         
         this.progress = 0;
         this.isTypingComplete = false;
@@ -36,7 +36,13 @@ class TypewriterPreloader {
         const currentPhrase = this.phrases[this.currentPhraseIndex];
         
         if (!this.isDeleting && this.currentCharIndex < currentPhrase.length) {
+            this.textElement.style.opacity = '0.8';
             this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex + 1);
+            
+            setTimeout(() => {
+                this.textElement.style.opacity = '1';
+            }, 20);
+            
             this.currentCharIndex++;
             setTimeout(() => this.type(), this.typingSpeed);
         } 
@@ -91,11 +97,15 @@ class TypewriterPreloader {
             this.progressBar.style.width = this.progress + '%';
             this.percentage.textContent = Math.floor(this.progress) + '%';
             
-            const hue = 189;
-            const saturation = Math.floor(this.progress);
-            const lightness = Math.min(50 + (this.progress / 2), 85);
-            
-            this.spinner.style.borderTopColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+            if (this.spinner) {
+                const hue = 189;
+                const saturation = Math.floor(this.progress);
+                const lightness = Math.min(50 + (this.progress / 2), 85);
+                
+                const color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                
+                this.spinner.style.borderTopColor = color;
+            }
         }, interval);
     }
 
