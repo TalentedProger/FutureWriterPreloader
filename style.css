@@ -38,6 +38,29 @@ body {
     visibility: hidden;
 }
 
+.preloader.evaporate {
+    animation: evaporate 1.5s ease-out forwards;
+}
+
+@keyframes evaporate {
+    0% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        filter: blur(5px);
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 0;
+        filter: blur(20px);
+        transform: scale(1.1);
+        visibility: hidden;
+    }
+}
+
 .container {
     text-align: center;
     padding: 20px;
@@ -56,10 +79,10 @@ body {
     width: 60px;
     height: 60px;
     border: 4px solid var(--progress-bg);
-    border-top: 4px solid var(--accent-color);
+    border-top: 4px solid rgba(128, 128, 128, 0.3);
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+    transition: border-top-color 0.3s ease;
 }
 
 @keyframes spin {

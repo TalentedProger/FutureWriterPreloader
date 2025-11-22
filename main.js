@@ -7,10 +7,8 @@ class TypewriterPreloader {
         this.currentPhraseIndex = 0;
         this.currentCharIndex = 0;
         this.isDeleting = false;
-        this.deleteEffect = 'glitch';
         this.typingSpeed = 80;
         this.deletingSpeed = 30;
-        this.glitchChars = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
         this.pauseBetweenPhrases = 1000;
         this.pauseAfterComplete = 400;
         this.pauseBeforeComplete = 1500;
@@ -20,6 +18,7 @@ class TypewriterPreloader {
         this.percentage = document.getElementById('percentage');
         this.preloader = document.getElementById('preloader');
         this.content = document.getElementById('content');
+        this.spinner = document.querySelector('.spinner');
         
         this.progress = 0;
         this.isTypingComplete = false;
@@ -56,22 +55,9 @@ class TypewriterPreloader {
             }, this.pauseBetweenPhrases);
         }
         else if (this.isDeleting && this.currentCharIndex > 0) {
-            if (Math.random() < 0.3) {
-                const randomChar = this.glitchChars[Math.floor(Math.random() * this.glitchChars.length)];
-                const text = currentPhrase.substring(0, this.currentCharIndex - 1) + randomChar;
-                this.textElement.textContent = text;
-                this.textElement.style.opacity = '0.7';
-                setTimeout(() => {
-                    this.textElement.style.opacity = '1';
-                    this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
-                    this.currentCharIndex--;
-                    setTimeout(() => this.type(), this.deletingSpeed);
-                }, 30);
-            } else {
-                this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
-                this.currentCharIndex--;
-                setTimeout(() => this.type(), this.deletingSpeed);
-            }
+            this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
+            this.currentCharIndex--;
+            setTimeout(() => this.type(), this.deletingSpeed);
         }
         else if (this.isDeleting && this.currentCharIndex === 0) {
             this.isDeleting = false;
@@ -104,6 +90,12 @@ class TypewriterPreloader {
             
             this.progressBar.style.width = this.progress + '%';
             this.percentage.textContent = Math.floor(this.progress) + '%';
+            
+            const hue = 189;
+            const saturation = Math.floor(this.progress);
+            const lightness = Math.min(50 + (this.progress / 2), 85);
+            
+            this.spinner.style.borderTopColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
         }, interval);
     }
 
@@ -115,12 +107,12 @@ class TypewriterPreloader {
 
     complete() {
         setTimeout(() => {
-            this.preloader.classList.add('fade-out');
+            this.preloader.classList.add('evaporate');
             
             setTimeout(() => {
                 this.preloader.style.display = 'none';
                 this.content.classList.add('show');
-            }, 800);
+            }, 1500);
         }, 500);
     }
 }

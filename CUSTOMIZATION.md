@@ -54,41 +54,43 @@ this.pauseBeforeComplete = 1500;  // Пауза перед завершение�
 
 ## 🎭 Эффект стирания текста
 
+По умолчанию используется **простое и плавное** удаление текста без эффектов.
+
 ### Расположение: `main.js`
 
-```javascript
-this.glitchChars = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
-```
-
-**Glitch-эффект при удалении:**
-- Во время стирания текста появляются случайные символы
-- Создаёт эффект "глитча" или "помех"
-- Вероятность глитча: 30% (можно изменить в коде `Math.random() < 0.3`)
-
-**Как отключить glitch-эффект:**
-
-Найдите в `main.js` блок:
-```javascript
-if (Math.random() < 0.3) {
-```
-
-И замените всю секцию на простое удаление:
 ```javascript
 this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
 this.currentCharIndex--;
 setTimeout(() => this.type(), this.deletingSpeed);
 ```
 
-**Изменить символы глитча:**
+**Добавить glitch-эффект (опционально):**
+
+Если хотите добавить эффект "помех" при стирании, замените код удаления на:
+
 ```javascript
-// Только цифры и знаки
-this.glitchChars = '0123456789!@#$%';
+// Добавьте в constructor
+this.glitchChars = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
 
-// Только буквы
-this.glitchChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-
-// Бинарный код
-this.glitchChars = '01010101';
+// Замените блок удаления на:
+else if (this.isDeleting && this.currentCharIndex > 0) {
+    if (Math.random() < 0.3) {
+        const randomChar = this.glitchChars[Math.floor(Math.random() * this.glitchChars.length)];
+        const text = currentPhrase.substring(0, this.currentCharIndex - 1) + randomChar;
+        this.textElement.textContent = text;
+        this.textElement.style.opacity = '0.7';
+        setTimeout(() => {
+            this.textElement.style.opacity = '1';
+            this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
+            this.currentCharIndex--;
+            setTimeout(() => this.type(), this.deletingSpeed);
+        }, 30);
+    } else {
+        this.textElement.textContent = currentPhrase.substring(0, this.currentCharIndex - 1);
+        this.currentCharIndex--;
+        setTimeout(() => this.type(), this.deletingSpeed);
+    }
+}
 ```
 
 ---
@@ -149,10 +151,22 @@ this.glitchChars = '01010101';
     width: 60px;                   /* Размер spinner */
     height: 60px;
     border: 4px solid var(--progress-bg);  /* Толщина рамки */
-    border-top: 4px solid var(--accent-color);
+    border-top: 4px solid rgba(128, 128, 128, 0.3);  /* Начальный серый цвет */
     border-radius: 50%;
     animation: spin 1s linear infinite;  /* Скорость вращения */
+    transition: border-top-color 0.3s ease;  /* Плавная смена цвета */
 }
+```
+
+**Динамическое окрашивание:**
+Spinner автоматически меняет цвет от серого (0%) до яркого RGB (100%) по мере загрузки. Это реализовано через JavaScript в `main.js`:
+
+```javascript
+const hue1 = 189;  // Голубой оттенок
+const saturation = Math.floor(this.progress);
+const lightness = 50 + (this.progress / 2);
+
+this.spinner.style.borderTopColor = `hsl(${hue1}, ${saturation}%, ${lightness}%)`;
 ```
 
 **Изменить размер:**
@@ -359,22 +373,56 @@ box-shadow: none;
 
 ## 🎬 Анимация исчезновения preloader
 
+### Эффект "Испарения" (по умолчанию)
+
+Preloader плавно исчезает с эффектом испарения: размытие + увеличение масштаба + затухание.
+
 ### Расположение: `style.css`
 
 ```css
-.preloader {
-    transition: opacity 0.8s ease, visibility 0.8s ease;
+.preloader.evaporate {
+    animation: evaporate 1.5s ease-out forwards;
+}
+
+@keyframes evaporate {
+    0% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        filter: blur(5px);
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 0;
+        filter: blur(20px);
+        transform: scale(1.1);
+        visibility: hidden;
+    }
 }
 ```
 
-**Быстрое исчезновение:**
-```css
-transition: opacity 0.3s ease, visibility 0.3s ease;
-```
+**Настройка скорости испарения:**
+Измените `1.5s` на желаемое значение:
+- Быстрое: `1s`
+- Медленное: `2.5s`
 
-**Медленное исчезновение:**
-```css
-transition: opacity 1.5s ease, visibility 1.5s ease;
+**Настройка интенсивности размытия:**
+Измените значения `blur()`:
+- Слабое размытие: `blur(10px)` в конце
+- Сильное размытие: `blur(30px)` в конце
+
+**Вернуть простое исчезновение:**
+
+В `main.js` замените:
+```javascript
+this.preloader.classList.add('evaporate');
+```
+на:
+```javascript
+this.preloader.classList.add('fade-out');
 ```
 
 ---
